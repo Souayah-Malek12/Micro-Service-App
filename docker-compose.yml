@@ -1,0 +1,75 @@
+services:
+  postgressql:
+    container_name: ms_pg_sql
+    image: postgres:15   # specify a version to be safe
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      PGDATA: /data/postgres
+    volumes:
+      - postgres:/data/postgres
+    ports:
+      - 5432:5432
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  
+
+  mongo:
+    container_name: ms_mongo_db
+    image: mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME : admin
+      MONGO_INITDB_ROOT_PASSWORD:  admin
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin
+    ports:
+      - 27017:27017
+    volumes:
+      - mongo:/data
+    networks:
+      - microservices-net
+   
+
+  mongo-express:
+    container_name: ms_mongo_express
+    image: mongo-express
+    restart: always
+    ports:
+      - 8081:8081
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: admin
+      ME_CONFIG_MONGODB_SERVER: mongo
+    networks:
+     - microservices-net  
+
+  mail-dev:
+    container_name: ms_mail_dev
+    # Corrected image name
+    image: maildev/maildev 
+    ports:
+      - 1080:1080
+      - 1025:1025
+    networks:
+      - microservices-net # Add it to the network for proper isolation
+    restart: unless-stopped # Good practice for utility services
+
+
+
+
+
+
+
+
+
+networks:
+  microservices-net:
+    driver: bridge
+
+volumes:
+  postgres:
+  pgadmin:
+  mongo:
+
