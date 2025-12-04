@@ -16,4 +16,14 @@ public class OrderMapper {
                 .build();
     }
 
+    public OrderResponse fromOrder(Order order) {
+            return new OrderResponse(
+                    order.getId(),
+                    order.getReference(),
+                    order.getTotalAmount(),
+                    order.getPaymentMethod(),
+                    order.getCustomerId()
+
+            );
+    }
 }
