@@ -14,7 +14,7 @@ services:
       - microservices-net
     restart: unless-stopped
 
-  
+
 
   mongo:
     container_name: ms_mongo_db
@@ -30,7 +30,7 @@ services:
       - mongo:/data
     networks:
       - microservices-net
-   
+
 
   mongo-express:
     container_name: ms_mongo_express
@@ -45,40 +45,58 @@ services:
     networks:
      - microservices-net
 
+
   zookeeper:
     image: confluentinc/cp-zookeeper:latest
     container_name: zookeeper
     environment:
-      ZOOKEEPER_SERVER_ID: 1
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
     ports:
       - "22181:2181"
+    healthcheck:
+      test: echo srvr | nc localhost 2181 || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - microservices-net
 
   kafka:
-    image : confluentinc/cp-kafka:latest
+    image: confluentinc/cp-kafka:7.5.0  # Use a specific version instead of latest
     container_name: ms_kafka
     ports:
       - "9092:9092"
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_healthy
     environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_HEAP_OPTS: "-Xmx512M -Xms512M"
+      # Explicitly disable KRaft mode
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: ""
+      CLUSTER_ID: ""
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - microservices-net
-
 
   mail-dev:
     container_name: ms_mail_dev
     # Corrected image name
-    image: maildev/maildev 
+    image: maildev/maildev
     ports:
       - 1080:1080
       - 1025:1025
