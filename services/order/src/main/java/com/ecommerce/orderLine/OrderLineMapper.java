@@ -3,7 +3,7 @@ package com.ecommerce.orderLine;
 import com.ecommerce.order.Order;
 import org.springframework.stereotype.Service;
 
-
+@Service
 public class OrderLineMapper {
     public OrderLine toOrderLine(OrderLineRequest request) {
         return OrderLine.builder()

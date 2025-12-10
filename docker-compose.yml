@@ -41,7 +41,7 @@ services:
     environment:
       ME_CONFIG_MONGODB_ADMINUSERNAME: admin
       ME_CONFIG_MONGODB_ADMINPASSWORD: admin
-      ME_CONFIG_MONGODB_SERVER: mongo
+      ME_CONFIG_MONGODB_SERVER: ms_mongo_db
     networks:
      - microservices-net
 
@@ -53,9 +53,9 @@ services:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
     ports:
-      - "22181:2181"
+      - "2181:2181"
     healthcheck:
-      test: echo srvr | nc localhost 2181 || exit 1
+      test: [ "CMD", "sh", "-c", "echo ruok | nc localhost 2181" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -103,6 +103,16 @@ services:
     networks:
       - microservices-net # Add it to the network for proper isolation
     restart: unless-stopped # Good practice for utility services
+
+  zipkin:
+    container_name: zipkin
+    image: openzipkin/zipkin
+    ports:
+      - 9411:9411
+    networks:
+      - microservices-net
+
+
 
 
 
